@@ -121,6 +121,32 @@ const DETAILS_PATHS = {
 const getDetailsPath = (reservation) =>
   `${DETAILS_PATHS[reservation.itemType] || DETAILS_PATHS.property}/${reservation._id}`;
 
+// Property requests with a 30-minute window stay "pending" after the host approves
+// (hostApprovedAt is set and the guest gets time to pay), so the badge and the
+// buttons must be derived from those fields, not from status alone.
+const getBookingState = (reservation) => {
+  const { status, holdExpiresAt, hostApprovedAt, holdEndReason } = reservation;
+  if (status === "cancelled" && holdEndReason === "expired") {
+    return { text: "منقضی شده", color: getReservationStatusColor("expired"), canDecide: false };
+  }
+  if (status === "pending" && holdExpiresAt) {
+    if (new Date(holdExpiresAt) <= new Date()) {
+      return { text: "منقضی شده", color: getReservationStatusColor("expired"), canDecide: false };
+    }
+    if (hostApprovedAt) {
+      return { text: "تایید شد - در انتظار پرداخت مهمان", color: getReservationStatusColor("confirmed"), canDecide: false, awaitingPayment: true };
+    }
+    return { text: "در انتظار تایید شما", color: getReservationStatusColor("pending"), canDecide: true };
+  }
+  if (status === "confirmed" && holdExpiresAt) {
+    return { text: "پرداخت شده - رزرو قطعی", color: getReservationStatusColor("completed"), canDecide: false };
+  }
+  return { text: getReservationStatusText(status), color: getReservationStatusColor(status), canDecide: status === "pending" };
+};
+
+const formatTime = (value) =>
+  new Date(value).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tehran" });
+
 const ReservationCard = ({ reservation }) => {
   const router = useRouter();
   const [statusLoading, setStatusLoading] = useState(false);
@@ -136,6 +162,8 @@ const ReservationCard = ({ reservation }) => {
     );
   }
 
+  const bookingState = getBookingState(reservation);
+
   const handleStatusChange = async (newStatus) => {
     if (statusLoading) return;
 
@@ -146,7 +174,13 @@ const ReservationCard = ({ reservation }) => {
       });
 
       if (response.data.success) {
-        toast.success(`وضعیت رزرو با موفقیت به ${newStatus === "confirmed" ? "تایید شده" : "لغو شده"} تغییر کرد`);
+        if (reservation.holdExpiresAt) {
+          toast.success(newStatus === "confirmed"
+            ? "درخواست تایید شد. مهمان پیامک دریافت می‌کند و ۳۰ دقیقه برای پرداخت فرصت دارد."
+            : "درخواست رد شد و تاریخ‌ها دوباره آزاد شدند.");
+        } else {
+          toast.success(`وضعیت رزرو با موفقیت به ${newStatus === "confirmed" ? "تایید شده" : "رد شده"} تغییر کرد`);
+        }
         // بروزرسانی صفحه
         router.refresh();
       } else {
@@ -185,8 +219,8 @@ const ReservationCard = ({ reservation }) => {
             {getItemTypeIcon(reservation.itemType)}
             رزرو {getItemTypeName(reservation.itemType)}
           </h3>
-          <Badge className={getReservationStatusColor(reservation.status)}>
-            {getReservationStatusText(reservation.status)}
+          <Badge className={bookingState.color}>
+            {bookingState.text}
           </Badge>
         </div>
         <span className="text-sm text-muted-foreground">
@@ -252,8 +286,14 @@ const ReservationCard = ({ reservation }) => {
           </Button>
         </div>
 
+        {bookingState.awaitingPayment && (
+          <div className="pt-4 border-t text-sm text-blue-700 bg-blue-50 rounded-md p-3 leading-relaxed">
+            شما این درخواست را تایید کرده‌اید. مهمان تا ساعت {formatTime(reservation.holdExpiresAt)} فرصت پرداخت دارد؛ پس از پرداخت، رزرو قطعی می‌شود.
+          </div>
+        )}
+
         {/* دکمه‌های تایید/رد برای رزروهای در انتظار */}
-        {reservation.status === "pending" && (
+        {bookingState.canDecide && (
           <div className="pt-4 border-t">
             <div className="flex gap-2">
               <Button

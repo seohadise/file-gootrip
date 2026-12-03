@@ -96,8 +96,15 @@ const notify = async (reservation, event) => {
                 const paymentUrl = new URL(`/payment/reservation/${reservation._id}`, process.env.BASE_URL).href;
                 await sendSMSByPattern(guest.number, pattern, [itemName, range, paymentUrl]);
             } else if (guest?.number) {
-                // بدون الگوی اختصاصی، از الگوی موجود «تأیید رزرو» استفاده می‌شود تا مهمان بی‌خبر نماند.
-                await sendReservationConfirmedSMSToUser(guest.number, host?.fullName || "میزبان", "property", `${itemName}، لطفاً پرداخت کنید`);
+                // بدون الگوی اختصاصی، از الگوی موجود «تأیید رزرو» (437704) استفاده می‌شود تا مهمان بی‌خبر نماند.
+                // متن آن الگو ثابت است: «درخواست رزرو ملک {0} شما توسط ملکدار {1} تایید شد سفر خوش!»
+                // پس یادآوری پرداخت داخل پرانتز بعد از نام ملک می‌آید تا جمله به‌هم نریزد.
+                await sendReservationConfirmedSMSToUser(
+                    guest.number,
+                    host?.fullName || "میزبان",
+                    "property",
+                    `${itemName} (برای قطعی شدن، تا ۳۰ دقیقه در سایت پرداخت کنید)`
+                );
             }
         } else if (event === "confirmed") {
             await sendConfirmationNotification(info);
