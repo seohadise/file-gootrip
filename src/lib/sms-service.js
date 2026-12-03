@@ -51,6 +51,14 @@ function callMelipayamak(method, params) {
 }
 
 /**
+ * شمارهٔ الگوی پیامک «تایید درخواست رزرو + لینک پرداخت» در ملی پیامک.
+ * متن الگو: «درخواست رزرو اقامتگاه {0} برای تاریخ {1} توسط میزبان تایید شد. لطفا ظرف ۳۰ دقیقه پرداخت کنید: {2}»
+ * تا وقتی 0 است از الگوی قدیمی 437704 استفاده می‌شود.
+ * اگر BOOKING_APPROVED_SMS_PATTERN_ID در فایل .env سرور تنظیم شود، همان مقدار اولویت دارد.
+ */
+export const BOOKING_APPROVED_PAYMENT_PATTERN = 0;
+
+/**
  * Pattern codes (bodyId) from melipayamak console
  */
 const PATTERNS = {

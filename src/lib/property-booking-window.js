@@ -13,6 +13,7 @@ import {
     sendReservationRejectedSMSToUser,
     sendReservationConfirmedSMSToUser,
     sendSMSByPattern,
+    BOOKING_APPROVED_PAYMENT_PATTERN,
 } from "@/lib/sms-service";
 
 const HOST_REVIEW_MS = 30 * 60 * 1000;
@@ -91,7 +92,7 @@ const notify = async (reservation, event) => {
         if (event === "requested") {
             await sendAllReservationNotifications({ ...info, itemName: `${itemName}، ${range}` });
         } else if (event === "approved") {
-            const pattern = Number(process.env.BOOKING_APPROVED_SMS_PATTERN_ID);
+            const pattern = Number(process.env.BOOKING_APPROVED_SMS_PATTERN_ID || BOOKING_APPROVED_PAYMENT_PATTERN);
             if (Number.isSafeInteger(pattern) && pattern > 0 && guest?.number && process.env.BASE_URL) {
                 const paymentUrl = new URL(`/payment/reservation/${reservation._id}`, process.env.BASE_URL).href;
                 await sendSMSByPattern(guest.number, pattern, [itemName, range, paymentUrl]);
