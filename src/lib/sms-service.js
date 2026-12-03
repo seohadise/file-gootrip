@@ -56,7 +56,7 @@ function callMelipayamak(method, params) {
  * تا وقتی 0 است از الگوی قدیمی 437704 استفاده می‌شود.
  * اگر BOOKING_APPROVED_SMS_PATTERN_ID در فایل .env سرور تنظیم شود، همان مقدار اولویت دارد.
  */
-export const BOOKING_APPROVED_PAYMENT_PATTERN = 0;
+export const BOOKING_APPROVED_PAYMENT_PATTERN = 606131;
 
 /**
  * Pattern codes (bodyId) from melipayamak console
