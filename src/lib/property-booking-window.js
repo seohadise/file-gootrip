@@ -93,9 +93,11 @@ const notify = async (reservation, event) => {
             await sendAllReservationNotifications({ ...info, itemName: `${itemName}، ${range}` });
         } else if (event === "approved") {
             const pattern = Number(process.env.BOOKING_APPROVED_SMS_PATTERN_ID || BOOKING_APPROVED_PAYMENT_PATTERN);
-            if (Number.isSafeInteger(pattern) && pattern > 0 && guest?.number && process.env.BASE_URL) {
-                const paymentUrl = new URL(`/payment/reservation/${reservation._id}`, process.env.BASE_URL).href;
-                await sendSMSByPattern(guest.number, pattern, [itemName, range, paymentUrl]);
+            if (Number.isSafeInteger(pattern) && pattern > 0 && guest?.number) {
+                // الگوی اطلاع‌رسانی بدون لینک (ملی پیامک لینک پرداخت را در متغیر قبول نمی‌کند):
+                // {0} نام اقامتگاه، {1} بازهٔ تاریخ. «;» جداکنندهٔ متغیرهاست و نباید داخل مقدار باشد.
+                const clean = (value) => String(value).replace(/;/g, "،");
+                await sendSMSByPattern(guest.number, pattern, [clean(itemName), clean(range)]);
             } else if (guest?.number) {
                 // بدون الگوی اختصاصی، از الگوی موجود «تأیید رزرو» (437704) استفاده می‌شود تا مهمان بی‌خبر نماند.
                 // متن آن الگو ثابت است: «درخواست رزرو ملک {0} شما توسط ملکدار {1} تایید شد سفر خوش!»
