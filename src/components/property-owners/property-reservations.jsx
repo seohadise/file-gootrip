@@ -20,6 +20,7 @@ import {
 
 import { Calendar, MapPin, Users, Clock, Phone, Mail, User } from "lucide-react";
 import { formatReservationDate } from "@/lib/reservation-utils";
+import { GUEST_CONTACT_HIDDEN_TEXT } from "@/lib/guest-contact";
 
 const getStatusBadge = (status, hostApprovedAt) => {
   const styles = {
@@ -193,7 +194,12 @@ const PropertyReservations = ({ reservations, properties }) => {
                         <User className="w-4 h-4 text-muted-foreground" />
                         <span>{reservation.user.fullName || "کاربر ناشناس"}</span>
                       </div>
-                      {reservation.user.number && (
+                      {reservation.guestContactHidden ? (
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Phone className="w-4 h-4" />
+                          <span>شماره مهمان: {GUEST_CONTACT_HIDDEN_TEXT}</span>
+                        </div>
+                      ) : reservation.user.number && (
                         <div className="flex items-center gap-2">
                           <Phone className="w-4 h-4 text-muted-foreground" />
                           <span dir="ltr">{reservation.user.number}</span>

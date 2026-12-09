@@ -8,6 +8,7 @@ import { expirePropertyHolds } from "@/lib/property-booking-window";
 
 import { getUser } from "@/lib/helpers";
 import { notFound } from "next/navigation";
+import { hideGuestContactForHost } from "@/lib/guest-contact";
 
 export const metadata = {
   title: "مدیریت رزروها",
@@ -48,7 +49,7 @@ const Page = async () => {
     }
 
     // تبدیل ObjectId به string برای JSON serialization
-    const safeReservations = reservations.map(reservation => ({
+    const safeReservations = reservations.map(reservation => hideGuestContactForHost({
       ...reservation,
       _id: reservation._id.toString(),
       itemId: reservation.itemId?.toString(),

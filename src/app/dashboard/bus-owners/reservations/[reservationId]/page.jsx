@@ -24,6 +24,7 @@ import {
   Check,
   X,
 } from "lucide-react";
+import { GUEST_CONTACT_HIDDEN_TEXT } from "@/lib/guest-contact";
 
 const getStatusBadge = (status) => {
   const styles = {
@@ -268,7 +269,7 @@ const BusReservationDetailsPage = () => {
                   <Phone className="w-5 h-5 text-muted-foreground" />
                   <div>
                     <p className="text-sm text-muted-foreground">شماره تماس</p>
-                    <p className="font-medium">{reservation.user?.number || reservation.user?.phone || "نامشخص"}</p>
+                    <p className="font-medium">{reservation.guestContactHidden ? GUEST_CONTACT_HIDDEN_TEXT : reservation.user?.number || reservation.user?.phone || "نامشخص"}</p>
                   </div>
                 </div>
                 
@@ -276,7 +277,7 @@ const BusReservationDetailsPage = () => {
                   <Mail className="w-5 h-5 text-muted-foreground" />
                   <div>
                     <p className="text-sm text-muted-foreground">ایمیل</p>
-                    <p className="font-medium">{reservation.user?.email || "نامشخص"}</p>
+                    <p className="font-medium">{reservation.guestContactHidden ? GUEST_CONTACT_HIDDEN_TEXT : reservation.user?.email || "نامشخص"}</p>
                   </div>
                 </div>
               </div>

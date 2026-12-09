@@ -6,6 +6,7 @@ import Food from "@/models/Food";
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/helpers";
 import { expirePropertyHolds } from "@/lib/property-booking-window";
+import { hideGuestContactForHost } from "@/lib/guest-contact";
 
 // دریافت اطلاعات رزرو با شناسه
 export async function GET(request, { params }) {
@@ -153,9 +154,12 @@ export async function GET(request, { params }) {
             targetUser: reservation.targetUser?.toString() || null,
         };
 
+        // میزبان تا قبل از پرداخت مهمان، شماره و ایمیل او را نمی‌بیند.
+        const viewerIsHostOnly = isItemOwner && !isReservationOwner && !isAdmin;
+
         return NextResponse.json({
             success: true,
-            data: safeReservation,
+            data: viewerIsHostOnly ? hideGuestContactForHost(safeReservation) : safeReservation,
         });
     } catch (error) {
         console.error("API Reservation Error:", error);

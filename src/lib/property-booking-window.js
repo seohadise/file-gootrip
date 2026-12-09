@@ -335,24 +335,49 @@ export async function payPropertyHoldFromWallet(id, userId) {
     return result.payment;
 }
 
+// پیام‌های رایج خطای درخواست پرداخت زرین‌پال (نسخهٔ ۴)
+const ZARINPAL_ERRORS = {
+    "-9": "اطلاعات ارسالی به درگاه نامعتبر است (مبلغ یا آدرس بازگشت را بررسی کنید).",
+    "-10": "مرچنت کد درگاه یا آی‌پی سرور معتبر نیست.",
+    "-11": "درگاه پرداخت فعال نیست.",
+    "-12": "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.",
+    "-15": "درگاه پرداخت تعلیق شده است.",
+    "-16": "سطح تأیید پذیرنده در زرین‌پال کافی نیست.",
+};
+
 export async function startPropertyGateway(id, userId) {
     const reservation = await payableHold(id, userId);
     const merchant = process.env.ZARINPAL_MERCHANT_ID;
     if (!merchant || !process.env.BASE_URL) throw new BookingError("تنظیمات درگاه پرداخت کامل نیست.", 503);
     if (reservation.amount < 1000) throw new BookingError("مبلغ پرداخت آنلاین کمتر از حداقل درگاه است.", 400);
-    const response = await fetch("https://api.zarinpal.com/pg/v4/payment/request.json", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            merchant_id: merchant,
-            amount: reservation.amount * 10,
-            description: "پرداخت بیعانه رزرو اقامتگاه",
-            callback_url: `${process.env.BASE_URL}/api/payment/verify`,
-        }),
-        signal: AbortSignal.timeout(10000),
-    });
-    const body = await response.json();
-    if (body.data?.code !== 100 || !body.data.authority) throw new BookingError("درگاه پرداخت درخواست را نپذیرفت.", 502);
+    let response;
+    try {
+        response = await fetch("https://api.zarinpal.com/pg/v4/payment/request.json", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+                merchant_id: merchant.trim(),
+                amount: reservation.amount * 10,
+                description: "پرداخت بیعانه رزرو اقامتگاه",
+                callback_url: `${process.env.BASE_URL.trim().replace(/\/+$/, "")}/api/payment/verify`,
+            }),
+            signal: AbortSignal.timeout(15000),
+        });
+    } catch (error) {
+        console.error("[zarinpal] request failed (network):", error?.name, error?.message);
+        throw new BookingError("ارتباط با درگاه پرداخت برقرار نشد. چند لحظه بعد دوباره تلاش کنید.", 502);
+    }
+    const body = await response.json().catch(() => null);
+    if (body?.data?.code !== 100 || !body.data.authority) {
+        const errors = body?.errors && !Array.isArray(body.errors) ? body.errors : {};
+        const code = errors.code ?? body?.data?.code ?? response.status;
+        // متن دقیق پاسخ زرین‌پال در لاگ سرور چاپ می‌شود تا علت رد شدن مشخص باشد.
+        console.error("[zarinpal] payment request rejected:", JSON.stringify({
+            httpStatus: response.status, code, message: errors.message, validations: errors.validations,
+            amountRial: reservation.amount * 10, baseUrl: process.env.BASE_URL,
+        }));
+        throw new BookingError(`درگاه پرداخت درخواست را نپذیرفت (کد ${code}). ${ZARINPAL_ERRORS[code] || "لطفاً با پشتیبانی سایت تماس بگیرید."}`, 502);
+    }
     await payableHold(id, userId);
     const payment = await Payment.create({
         ...paymentFields(reservation), authority: body.data.authority, status: "pending",

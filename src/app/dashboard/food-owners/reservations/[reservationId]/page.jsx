@@ -22,6 +22,7 @@ import {
   X,
   Package
 } from "lucide-react";
+import { GUEST_CONTACT_HIDDEN_TEXT } from "@/lib/guest-contact";
 
 // تابع برای نمایش وضعیت رزرو
 const getStatusBadge = (status) => {
@@ -229,7 +230,7 @@ const ReservationDetailPage = () => {
                   <Phone className="w-5 h-5 text-muted-foreground" />
                   <div>
                     <p className="text-sm text-muted-foreground">شماره تماس</p>
-                    <p className="font-medium">{reservation.user?.number || "نامشخص"}</p>
+                    <p className="font-medium">{reservation.guestContactHidden ? GUEST_CONTACT_HIDDEN_TEXT : reservation.user?.number || "نامشخص"}</p>
                   </div>
                 </div>
 

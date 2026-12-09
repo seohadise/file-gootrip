@@ -11,6 +11,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { toast } from "sonner";
+import { GUEST_CONTACT_HIDDEN_TEXT } from "@/lib/guest-contact";
 
 const getItemTypeIcon = (type) => {
   switch (type) {
@@ -241,7 +242,7 @@ const ReservationCard = ({ reservation }) => {
             <div className="text-sm text-right">
               <p>{reservation.user?.fullName || "نامشخص"}</p>
               <p className="text-muted-foreground">
-                {reservation.user?.number || "نامشخص"}
+                {reservation.guestContactHidden ? GUEST_CONTACT_HIDDEN_TEXT : reservation.user?.number || "نامشخص"}
               </p>
             </div>
           </div>

@@ -9,6 +9,7 @@ import ReservationCard from "@/components/reservations/reservation-card";
 
 import { getUser } from "@/lib/helpers";
 import { notFound } from "next/navigation";
+import { hideGuestContactForHost } from "@/lib/guest-contact";
 
 export const metadata = {
   title: "رزرو‌ های دریافتی",
@@ -112,7 +113,7 @@ const Page = async () => {
     );
 
     // تبدیل ObjectId به string برای JSON serialization
-    const safeReservations = JSON.parse(JSON.stringify(populatedReservations.map(reservation => ({
+    const safeReservations = JSON.parse(JSON.stringify(populatedReservations.map(reservation => hideGuestContactForHost({
       ...reservation,
       chat: chatSummaries.get(String(reservation._id)) || { count: 0, lastFromGuest: false, lastSentAt: null },
       _id: reservation._id.toString(),

@@ -18,6 +18,7 @@ import {
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import { GUEST_CONTACT_HIDDEN_TEXT } from "@/lib/guest-contact";
 
 // export const metadata = {
 //   title: "رزروهای غذا",
@@ -205,7 +206,7 @@ const Page = () => {
                     </div>
                     <div className="flex items-center gap-2">
                       <Phone className="w-4 h-4 text-muted-foreground" />
-                      <span>{reservation.user?.number || "شماره نامشخص"}</span>
+                      <span>{reservation.guestContactHidden ? GUEST_CONTACT_HIDDEN_TEXT : reservation.user?.number || "شماره نامشخص"}</span>
                     </div>
                   </div>
                 </div>

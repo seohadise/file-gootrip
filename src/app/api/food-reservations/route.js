@@ -3,6 +3,7 @@ import Reservation from "@/models/Reservation";
 import Food from "@/models/Food";
 import { getUser } from "@/lib/helpers";
 import { NextResponse } from "next/server";
+import { hideGuestContactForHost } from "@/lib/guest-contact";
 
 export async function GET() {
     try {
@@ -59,7 +60,7 @@ export async function GET() {
 
         return NextResponse.json({
             success: true,
-            data: populatedReservations
+            data: populatedReservations.map(hideGuestContactForHost)
         });
     } catch (error) {
         console.error("Error fetching food reservations:", error);
