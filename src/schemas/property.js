@@ -11,8 +11,8 @@ export const propertySchema = z.object({
             lng: z.string().min(1, "موقعیت دقیق الزامیست"),
         }),
     }),
-    postalCode: z.string().min(1, "کد پستی ملک الزامیست"),
-    number: z.string().min(1, "شماره تماس الزامیست"),
+    postalCode: z.string().optional().default(""),
+    number: z.string().optional().default(""),
     managerName: z.string().min(1, "نام مدیر الزامیست"),
     managerNumber: z.string().min(1, "شماره تماس مدیر الزامیست"),
     area: z.number().min(1, "متراژ باید حداقل ۱ باشد"),
@@ -67,11 +67,11 @@ export const propertySchema = z.object({
         })
     ).optional().default([]),
     images: z.array(z.string()).min(5, "حداقل 5 تصویر الزامیست"),
-    images360: z.array(z.string()).min(1, "حداقل یک تصویر 360 درجه الزامیست").max(3, "حداکثر 3 تصویر 360 درجه مجاز است"),
+    images360: z.array(z.string()).max(3, "حداکثر 3 تصویر 360 درجه مجاز است").optional().default([]),
     ownershipDocument: z.string().min(1, "مدرک سند مالکیت الزامیست"),
     checkInTime: z.string().min(1, "ساعت ورود الزامیست"),
     checkOutTime: z.string().min(1, "ساعت خروج الزامیست"),
-    type: z.enum(["villa", "apartment", "garden"]),
+    type: z.enum(["villa", "apartment", "hotel", "cottage", "hotel-apartment", "garden"]),
     floorType: z.enum(["carpet", "earthenware", "stone", "other"], { required_error: "نوع کف الزامیست" }),
     condition: z.enum(["new", "old", "renovated"]),
     facilities: z.array(
@@ -111,7 +111,11 @@ export const propertySchema = z.object({
     cooling: z.enum(["water-cooler", "gas-cooler", "split-unit", "ceiling-fan", "regular-fan"]),
     parkingAmount: z.number().min(0, "تعداد پارکینگ نمیتواند منفی باشد"),
     floor: z.number(),
-    document: z.string().min(1, "فیش آب یا برق ملک الزامیست"),
+    isDuplex: z.boolean().optional().default(false),
+    document: z.string().optional().default(""),
+    buildingFacilities: z.array(z.object({ label: z.string(), value: z.string() })).optional().default([]),
+    securityFacilities: z.array(z.object({ label: z.string(), value: z.string() })).optional().default([]),
+    hygieneItems: z.array(z.object({ label: z.string(), value: z.string() })).optional().default([]),
     nationalIdCard: z.string().min(1, "بارگذاری کارت ملی الزامیست"),
     // قیمت‌گذاری پیشرفته
     pricing: z.object({
@@ -201,7 +205,7 @@ export const propertySchema = z.object({
         { message: "حداقل یک قانون اقامتگاه باید انتخاب شود" }
     ),
     // نقش در اقامتگاه
-    ownerRole: z.enum(["owner", "lawyer", "agent"]).default("owner"),
+    ownerRole: z.enum(["owner", "lawyer", "tenant", "agent"]).default("owner"),
     // مدارک پذیرش مهمان
     guestDocumentType: z.enum(["id-card", "marriage-certificate"]).default("id-card"),
     // آخرین روز نمایش تقویم

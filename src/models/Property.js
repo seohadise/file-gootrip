@@ -47,11 +47,11 @@ const schema = new mongoose.Schema(
         },
         postalCode: {
             type: String,
-            required: [true, "کد پستی الزامی است"],
+            default: "",
         },
         number: {
             type: String,
-            required: [true, "شماره تماس الزامی است"],
+            default: "",
         },
         managerName: {
             type: String,
@@ -170,7 +170,7 @@ const schema = new mongoose.Schema(
         },
         document: {
             type: String,
-            required: [true, "فیش آب یا برق الزامی است"],
+            default: "",
         },
         nationalIdCard: {
             type: String,
@@ -182,7 +182,7 @@ const schema = new mongoose.Schema(
         },
         type: {
             type: String,
-            enum: ["villa", "apartment", "garden"],
+            enum: ["villa", "apartment", "hotel", "cottage", "hotel-apartment", "garden"],
             required: [true, "نوع ملک الزامی است"],
         },
         floorType: {
@@ -226,6 +226,10 @@ const schema = new mongoose.Schema(
         floor: {
             type: Number,
             default: 0,
+        },
+        isDuplex: {
+            type: Boolean,
+            default: false,
         },
         ownerShipType: {
             type: String,
@@ -368,6 +372,10 @@ const schema = new mongoose.Schema(
                 value: String,
             },
         ],
+        // امکانات ساختمان، امنیتی و اقلام بهداشتی (اختیاری)
+        buildingFacilities: [{ label: String, value: String }],
+        securityFacilities: [{ label: String, value: String }],
+        hygieneItems: [{ label: String, value: String }],
         // تاریخ‌های در دسترس
         availableDates: [
             {
@@ -453,7 +461,7 @@ const schema = new mongoose.Schema(
         // نقش در اقامتگاه
         ownerRole: {
             type: String,
-            enum: ["owner", "lawyer", "agent"],
+            enum: ["owner", "lawyer", "tenant", "agent"],
             default: "owner",
         },
         // مدارک پذیرش مهمان

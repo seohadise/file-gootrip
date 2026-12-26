@@ -3,6 +3,7 @@ import connectDB from "@/config/db";
 import Property from "@/models/Property";
 import Reservation from "@/models/Reservation";
 import { activePropertyBooking } from "@/lib/property-booking-window";
+import { applyPropertyDiscount } from "@/lib/property-discount";
 
 // Get Persian day of week: 0=Saturday(شنبه), ..., 6=Friday(جمعه)
 const persianDayOfWeek = (date) => {
@@ -218,6 +219,10 @@ export async function POST(request, { params }) {
             });
         }
 
+        // تخفیف میزبان (عمومی یا اقامت طولانی)؛ همان محاسبهٔ payment/create
+        const discount = applyPropertyDiscount(totalBasePrice, property.pricing, nights);
+        totalBasePrice = discount.total;
+
         const depositRate = property.pricing?.deposit || 10;
         // بیعانه از قیمت پایه (بدون کارمزد) محاسبه می‌شود
         const depositAmount = Math.round((totalBasePrice * depositRate) / 100);
@@ -232,7 +237,10 @@ export async function POST(request, { params }) {
                 totalBasePrice, // قیمت کل (بدون کارمزد)
                 depositAmount, // بیعانه از قیمت پایه
                 depositRate,
-                nightlyBreakdown, // قیمت هر شب به تفکیک
+                discountPercent: discount.discountPercent,
+                discountAmount: discount.discountAmount,
+                totalBeforeDiscount: discount.totalBeforeDiscount,
+                nightlyBreakdown, // قیمت هر شب به تفکیک (پیش از تخفیف)
             },
         });
     } catch (error) {

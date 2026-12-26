@@ -10,6 +10,7 @@ import User from "@/models/User";
 import Transaction from "@/models/Transaction";
 import { BookingError, createPropertyHold, payPropertyHoldFromWallet, startPropertyGateway } from "@/lib/property-booking-window";
 import { getUser } from "@/lib/helpers";
+import { applyPropertyDiscount } from "@/lib/property-discount";
 import { sendAllReservationNotifications } from "@/lib/sms-service";
 
 // Get Persian day of week: 0=Saturday(شنبه), ..., 6=Friday(جمعه)
@@ -251,6 +252,9 @@ export async function POST(request) {
                 totalBasePrice += nightlyPrice;
                 current.setUTCDate(current.getUTCDate() + 1);
             }
+
+            // تخفیف میزبان (عمومی یا اقامت طولانی) روی جمع شب‌ها اعمال می‌شود
+            totalBasePrice = applyPropertyDiscount(totalBasePrice, property.pricing, nights).total;
 
             // برای هم‌خوانی با فیلدهای پرداخت، basePrice را میانگین هر شب در نظر می‌گیریم
             basePrice = nights > 0 ? Math.round(totalBasePrice / nights) : 0;

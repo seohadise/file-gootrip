@@ -275,7 +275,7 @@ const PropertyDetailsDialog = ({ property }) => {
                 <div>نام ملک:</div>
                 <div className="font-medium">{property.name}</div>
                 <div>نوع ملک:</div>
-                <div>{property.type === "villa" ? "ویلا" : property.type === "apartment" ? "آپارتمان" : property.type === "garden" ? "باغ" : property.type}</div>
+                <div>{property.type === "villa" ? "ویلا" : property.type === "apartment" ? "آپارتمان" : property.type === "garden" ? "باغ" : ({ hotel: "هتل", cottage: "کلبه", "hotel-apartment": "هتل آپارتمان" }[property.type] || property.type)}</div>
                 <div>ظرفیت:</div>
                 <div>{property.capacity} نفر</div>
                 <div>متراژ:</div>

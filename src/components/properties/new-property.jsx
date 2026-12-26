@@ -11,7 +11,6 @@ import Back from "../global/back";
 import AddBedroom from "./add-bedroom";
 import AddAdditionalSpace from "./add-additional-space";
 import Uploader from "../global/uplodaer";
-import Uploader360 from "../global/uploader-360";
 import NationalIdUploader from "../global/national-id-uploader";
 import MultipleSelector from "../ui/multiple-selector";
 import UnifiedCalendarManager, { addAvailabilityRangeToCalendar } from "./unified-calendar-manager";
@@ -86,6 +85,9 @@ import { getCoolingPersianName, getHeatingPersianName } from "@/lib/utils";
 import {
   AMENITIES_OPTIONS,
   ENTERTAINMENT_OPTIONS,
+  BUILDING_FACILITY_OPTIONS,
+  SECURITY_FACILITY_OPTIONS,
+  HYGIENE_ITEM_OPTIONS,
   FACILITY_OPTIONS,
   KITCHEN_EQUIPMENT_OPTIONS,
 } from "@/constants/property-options";
@@ -165,6 +167,10 @@ const NewProperty = () => {
       availableDates: [],
       images: [],
       images360: [],
+      isDuplex: false,
+      buildingFacilities: [],
+      securityFacilities: [],
+      hygieneItems: [],
       nationalIdCard: "",
       ownershipDocument: "",
       checkInTime: "14:00",
@@ -292,12 +298,12 @@ const NewProperty = () => {
   }));
 
   const stepFields = [
-    ["images", "images360", "nationalIdCard", "ownershipDocument", "document"],
+    ["images", "ownerRole", "nationalIdCard", "ownershipDocument"],
     ["name", "address.province", "address.city", "address.fullAddress", "address.location.lat", "address.location.lng", "postalCode", "number", "managerName", "managerNumber"],
-    ["area", "yearBuilt", "capacity", "maxCapacity", "checkInTime", "checkOutTime", "type", "description", "rules", "environment", "floorType", "condition", "heating", "cooling", "parkingAmount", "floor", "ownerShipType"],
+    ["area", "yearBuilt", "capacity", "maxCapacity", "checkInTime", "checkOutTime", "type", "description", "rules", "environment", "floorType", "condition", "heating", "cooling", "parkingAmount", "floor", "isDuplex", "ownerShipType"],
     ["pricing.regularPrice", "pricing.wednesdayPrice", "pricing.thursdayPrice", "pricing.fridayPrice", "pricing.peakPrice", "pricing.extraGuestPrice", "pricing.extraGuestPeakPrice", "pricing.longStayDiscount", "pricing.discount", "pricing.deposit", "availabilityStartDate", "availabilityEndDate", "calendarSettings"],
-    ["facilities", "kitchenEquipment", "entertainment", "amenities", "bedrooms", "additionalSpaces"],
-    ["propertyRules", "ownerRole", "guestDocumentType", "calendarDisplayMonths", "cancellationPolicy", "reservationRules.minimumStay", "reservationRules.maximumStay"],
+    ["facilities", "kitchenEquipment", "entertainment", "amenities", "buildingFacilities", "securityFacilities", "hygieneItems", "bedrooms", "additionalSpaces"],
+    ["propertyRules", "guestDocumentType", "calendarDisplayMonths", "cancellationPolicy", "reservationRules.minimumStay", "reservationRules.maximumStay"],
   ];
 
   const scrollToError = (fieldName, delay = 100) => {
@@ -501,40 +507,58 @@ const NewProperty = () => {
             )}
           />
 
-          <FormField
-            name="images360"
-            control={form.control}
-            render={() => (
-              <FormItem>
-                <FormLabel>تصاویر 360 درجه</FormLabel>
-                <FormControl>
-                  <Uploader360
-                    title="انتخاب تصاویر 360 درجه"
-                    onUpload={(urls) => form.setValue("images360", urls)}
-                    value={form.watch("images360")}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          {/* مدارک لازم: وضعیت مالکیت */}
+          <div className="lg:col-span-2 rounded-lg border bg-muted/40 p-4 space-y-3">
+            <h3 className="text-lg font-bold">مدارک لازم</h3>
+            <FormField
+              name="ownerRole"
+              control={form.control}
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>برای ثبت اقامتگاه، لازم است ابتدا وضعیت مالکیت را مشخص کنید:</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      className="flex flex-col space-y-2"
+                    >
+                      {[
+                        ["owner", "مالک اقامتگاه هستم"],
+                        ["lawyer", "اقامتگاه برای دیگری هست (وکالت دارم)"],
+                        ["tenant", "اقامتگاه استیجاری هست (مستاجر هستم)"],
+                      ].map(([value, label]) => (
+                        <FormItem key={value} className="flex flex-row-reverse items-center justify-end space-x-3 space-y-0 space-x-reverse">
+                          <FormLabel className="font-normal cursor-pointer">{label}</FormLabel>
+                          <FormControl>
+                            <RadioGroupItem value={value} />
+                          </FormControl>
+                        </FormItem>
+                      ))}
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="rounded-md bg-background p-3 text-sm leading-7">
+              <p className="font-semibold">مدارک مورد نیاز:</p>
+              <p>• کارت ملی</p>
+              {form.watch("ownerRole") === "lawyer" ? (
+                <p>• اجاره نامه معتبر دارای مهر مشاور املاک</p>
+              ) : form.watch("ownerRole") === "tenant" ? (
+                <p>• اجاره نامه معتبر دارای مهر مشاور املاک رسمی</p>
+              ) : (
+                <>
+                  <p>لطفا یکی از موارد زیر را بارگذاری کنید:</p>
+                  <p>• سند مالکیت (تک برگ یا منگوله دار)</p>
+                  <p>• قول نامه یا مبایعه نامه یا هبه نامه</p>
+                  <p>• پروانه بهره برداری</p>
+                </>
+              )}
+            </div>
+          </div>
 
-          <FormField
-            name="document"
-            control={form.control}
-            render={() => (
-              <FormItem>
-                <FormLabel>قبض آب یا برق</FormLabel>
-                <FormControl>
-                  <Uploader
-                    title="انتخاب تصویر"
-                    onUpload={(url) => form.setValue("document", url)}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+
 
           <FormField
             name="nationalIdCard"
@@ -558,7 +582,7 @@ const NewProperty = () => {
             control={form.control}
             render={() => (
               <FormItem>
-                <FormLabel>مدرک سند مالکیت اقامتگاه</FormLabel>
+                <FormLabel>{form.watch("ownerRole") === "owner" ? "سند مالکیت / قول نامه / پروانه بهره برداری" : "اجاره نامه معتبر دارای مهر مشاور املاک"}</FormLabel>
                 <FormControl>
                   <NationalIdUploader
                     onUpload={(url) => form.setValue("ownershipDocument", url)}
@@ -703,7 +727,7 @@ const NewProperty = () => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>کدپستی ملک</FormLabel>
+                <FormLabel>کدپستی ملک (اختیاری)</FormLabel>
                 <FormControl>
                   <Input {...field} type="text" inputMode="numeric" pattern="[0-9]*" />
                 </FormControl>
@@ -717,7 +741,7 @@ const NewProperty = () => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>شماره تماس ملک</FormLabel>
+                <FormLabel>شماره تلفن ثابت ملک (اختیاری)</FormLabel>
                 <FormControl>
                   <Input {...field} type="text" inputMode="numeric" pattern="[0-9]*" />
                 </FormControl>
@@ -867,7 +891,7 @@ const NewProperty = () => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>نوع ملک</FormLabel>
+                <FormLabel>نوع اقامتگاه</FormLabel>
                 <Select
                   dir="rtl"
                   onValueChange={field.onChange}
@@ -875,12 +899,15 @@ const NewProperty = () => {
                 >
                   <FormControl>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="لطفا نوع ملک را انتخاب نمایید" />
+                      <SelectValue placeholder="لطفا نوع اقامتگاه را انتخاب نمایید" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
                     <SelectItem value="villa">ویلا</SelectItem>
                     <SelectItem value="apartment">آپارتمان</SelectItem>
+                    <SelectItem value="hotel">هتل</SelectItem>
+                    <SelectItem value="cottage">کلبه</SelectItem>
+                    <SelectItem value="hotel-apartment">هتل آپارتمان</SelectItem>
                     <SelectItem value="garden">باغ</SelectItem>
                   </SelectContent>
                 </Select>
@@ -1105,6 +1132,19 @@ const NewProperty = () => {
               </FormItem>
             )}
           />
+          <FormField
+            name="isDuplex"
+            control={form.control}
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center gap-2 space-y-0 pt-8">
+                <FormControl>
+                  <Checkbox checked={!!field.value} onCheckedChange={(v) => field.onChange(!!v)} />
+                </FormControl>
+                <FormLabel className="font-normal cursor-pointer">دوبلکس</FormLabel>
+              </FormItem>
+            )}
+          />
+
 
           <FormField
             name="ownerShipType"
@@ -1180,6 +1220,9 @@ const NewProperty = () => {
                         {Number(field.value).toLocaleString("fa-IR")} تومان
                       </p>
                     )}
+                    <p className="text-xs text-muted-foreground mt-1">
+                      ۶٪ از این مبلغ به عنوان کارمزد سایت از بیعانه کسر می‌شود
+                    </p>
                   </div>
                 </FormControl>
                 <FormMessage />
@@ -1639,6 +1682,37 @@ const NewProperty = () => {
               </FormItem>
             )}
           />
+          {[
+            ["buildingFacilities", "امکانات ساختمان", BUILDING_FACILITY_OPTIONS],
+            ["securityFacilities", "امکانات امنیتی", SECURITY_FACILITY_OPTIONS],
+            ["hygieneItems", "اقلام بهداشتی", HYGIENE_ITEM_OPTIONS],
+          ].map(([name, label, options]) => (
+            <FormField
+              key={name}
+              name={name}
+              control={form.control}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{label} (اختیاری)</FormLabel>
+                  <FormControl>
+                    <MultipleSelector
+                      {...field}
+                      value={field.value || []}
+                      defaultOptions={options}
+                      placeholder={`انتخاب ${label}`}
+                      emptyIndicator={
+                        <p className="text-center text-lg leading-10 text-gray-600 dark:text-gray-400">
+                          نتیجه ای یافت نشد.
+                        </p>
+                      }
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ))}
+
 
           <FormField
             name="bedrooms"
@@ -1856,52 +1930,6 @@ const NewProperty = () => {
                 {form.formState.errors.propertyRules.message}
               </p>
             )}
-          </div>
-
-          {/* نقش در اقامتگاه */}
-          <div className="lg:col-span-2">
-            <FormField
-              name="ownerRole"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel className="text-lg font-bold">نقش شما در این اقامتگاه چیست؟</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex flex-col space-y-2"
-                    >
-                      <FormItem className="flex flex-row-reverse items-center justify-end space-x-3 space-y-0 space-x-reverse">
-                        <FormLabel className="font-normal cursor-pointer">
-                          صاحب خانه هستم
-                        </FormLabel>
-                        <FormControl>
-                          <RadioGroupItem value="owner" />
-                        </FormControl>
-                      </FormItem>
-                      <FormItem className="flex flex-row-reverse items-center justify-end space-x-3 space-y-0 space-x-reverse">
-                        <FormLabel className="font-normal cursor-pointer">
-                          وکیل صاحب خانه هستم
-                        </FormLabel>
-                        <FormControl>
-                          <RadioGroupItem value="lawyer" />
-                        </FormControl>
-                      </FormItem>
-                      <FormItem className="flex flex-row-reverse items-center justify-end space-x-3 space-y-0 space-x-reverse">
-                        <FormLabel className="font-normal cursor-pointer">
-                          واسطه هستم
-                        </FormLabel>
-                        <FormControl>
-                          <RadioGroupItem value="agent" />
-                        </FormControl>
-                      </FormItem>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </div>
 
           {/* مدارک پذیرش مهمان */}

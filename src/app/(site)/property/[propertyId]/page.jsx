@@ -624,6 +624,9 @@ const ReservationButton = ({ property, user, checkInDate, setCheckInDate, checkO
         const types = {
           villa: "ویلا",
           apartment: "آپارتمان",
+          hotel: "هتل",
+          cottage: "کلبه",
+          "hotel-apartment": "هتل آپارتمان",
           garden: "باغ"
         };
         return types[type] || type;
@@ -1260,7 +1263,10 @@ const ReservationButton = ({ property, user, checkInDate, setCheckInDate, checkO
             {((property.facilities && property.facilities.length > 0) ||
               (property.kitchenEquipment && property.kitchenEquipment.length > 0) ||
               (property.entertainment && property.entertainment.length > 0) ||
-              (property.amenities && property.amenities.length > 0)) && (
+              (property.amenities && property.amenities.length > 0) ||
+              property.buildingFacilities?.length > 0 ||
+              property.securityFacilities?.length > 0 ||
+              property.hygieneItems?.length > 0) && (
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg">امکانات</CardTitle>
@@ -1316,6 +1322,25 @@ const ReservationButton = ({ property, user, checkInDate, setCheckInDate, checkO
                         ))}
                       </div>
                     </div>
+                  )}
+
+                  {[
+                    ["امکانات ساختمان", property.buildingFacilities],
+                    ["امکانات امنیتی", property.securityFacilities],
+                    ["اقلام بهداشتی", property.hygieneItems],
+                  ].map(([title, items]) =>
+                    items?.length > 0 ? (
+                      <div key={title}>
+                        <h5 className="font-semibold mb-2">{title}</h5>
+                        <div className="flex flex-wrap gap-1">
+                          {items.map((item, index) => (
+                            <Badge key={index} variant="outline" className="text-xs">
+                              {item.label}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null
                   )}
                 </CardContent>
               </Card>

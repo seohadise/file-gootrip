@@ -29,6 +29,7 @@ export const KITCHEN_EQUIPMENT_OPTIONS = [
   { label: "سماور", value: "samovar" },
   { label: "ظروف آشپزی", value: "cooking-utensils" },
   { label: "ظروف غذاخوری", value: "dining-utensils" },
+  { label: "چای ساز", value: "tea-maker" },
 ];
 
 export const ENTERTAINMENT_OPTIONS = [
@@ -56,4 +57,32 @@ export const AMENITIES_OPTIONS = [
   { label: "حوله", value: "towels" },
   { label: "ملحفه", value: "bed-sheets" },
   { label: "پتو اضافه", value: "extra-blankets" },
+  { label: "میز ناهارخوری", value: "dining-table" },
+];
+
+export const BUILDING_FACILITY_OPTIONS = [
+  { label: "برق شهری", value: "city-electricity" },
+  { label: "موتور برق", value: "generator" },
+  { label: "برق ندارد", value: "no-electricity" },
+  { label: "گاز شهری", value: "city-gas" },
+  { label: "کپسول گاز", value: "gas-cylinder" },
+];
+
+export const SECURITY_FACILITY_OPTIONS = [
+  { label: "دوربین مداربسته (در ابتدای ورودی ساختمان)", value: "cctv-entrance" },
+  { label: "دوربین مداربسته (داخل ساختمان)", value: "cctv-inside" },
+  { label: "درب ضد سرقت", value: "security-door" },
+  { label: "نگهبان در محوطه", value: "guard" },
+  { label: "کپسول آتش نشانی", value: "fire-extinguisher" },
+  { label: "جعبه کمک های اولیه", value: "first-aid-kit" },
+  { label: "آژیر اعلان حریق", value: "fire-alarm" },
+];
+
+export const HYGIENE_ITEM_OPTIONS = [
+  { label: "تعویض روبالشتی و روتختی (برای هر میهمان جدید)", value: "pillow-bedcover-change" },
+  { label: "تعویض ملحفه (برای هر میهمان جدید)", value: "sheet-change" },
+  { label: "شارژ دستمال", value: "tissue-refill" },
+  { label: "مایع دستشویی", value: "hand-soap" },
+  { label: "شارژ مایع دستشویی", value: "hand-soap-refill" },
+  { label: "مواد ضدعفونی کننده", value: "disinfectant" },
 ];
