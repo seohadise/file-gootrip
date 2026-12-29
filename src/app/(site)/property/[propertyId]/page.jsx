@@ -986,6 +986,7 @@ const ReservationButton = ({ property, user, checkInDate, setCheckInDate, checkO
                             const roles = {
                               owner: "مالک",
                               lawyer: "وکیل",
+                              tenant: "مستاجر",
                               agent: "نماینده"
                             };
                             return roles[property.ownerRole] || property.ownerRole;

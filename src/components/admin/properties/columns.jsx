@@ -379,6 +379,10 @@ const PropertyDetailsDialog = ({ property }) => {
                 <div>نوع کاربر:</div>
                 <div className="font-medium">
                   {property.owner?.type === 'property-owner' ? 'مالک ملک' : 'کاربر عادی'}
+                </div>
+                <div>وضعیت مالکیت:</div>
+                <div className="font-medium">
+                  {{ owner: "مالک اقامتگاه", lawyer: "وکیل (وکالت دارد)", tenant: "مستاجر", agent: "واسطه" }[property.ownerRole] || "مالک اقامتگاه"}
                 </div>@@
                 <div>وضعیت تایید کاربر:</div>
                 <div>
