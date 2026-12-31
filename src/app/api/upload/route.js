@@ -111,8 +111,10 @@ export async function POST(request) {
     // Keys use only ASCII characters: Persian file names caused signature
     // mismatches and broken URLs on some storages and in next/image.
     const rawFolder = String(formData.get("folder") || "").trim().toLowerCase();
-    const folder = FOLDER_PATTERN.test(rawFolder) ? rawFolder : "images";
-    const key = `${folder}/${Date.now()}-${randomUUID().slice(0, 8)}${EXTENSIONS[contentType]}`;
+    // بدون پوشه، مثل نسخه‌ی قبلی مستقیم در ریشه‌ی باکت ذخیره می‌شود
+    const folder = FOLDER_PATTERN.test(rawFolder) ? rawFolder : "";
+    const fileName = `${Date.now()}-${randomUUID().slice(0, 8)}${EXTENSIONS[contentType]}`;
+    const key = folder ? `${folder}/${fileName}` : fileName;
 
     const s3Config = getS3Config();
     if (s3Config) {

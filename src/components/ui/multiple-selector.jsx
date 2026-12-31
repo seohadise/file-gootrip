@@ -135,6 +135,11 @@ const MultipleSelector = React.forwardRef(
       transToGroupOption(arrayDefaultOptions, groupBy)
     );
     const [inputValue, setInputValue] = React.useState("");
+    // در موبایل (صفحه لمسی) کیبورد باز نشود؛ گزینه‌ها فقط با لمس انتخاب می‌شوند
+    const [isTouch, setIsTouch] = React.useState(false);
+    React.useEffect(() => {
+      setIsTouch(window.matchMedia?.("(pointer: coarse)").matches ?? false);
+    }, []);
     const debouncedSearchTerm = useDebounce(inputValue, delay || 500);
 
     React.useImperativeHandle(
@@ -425,6 +430,7 @@ const MultipleSelector = React.forwardRef(
             {/* Avoid having the "Search" Icon */}
             <CommandPrimitive.Input
               {...inputProps}
+              inputMode={inputProps?.inputMode ?? (isTouch ? "none" : undefined)}
               ref={inputRef}
               value={inputValue}
               disabled={disabled}
